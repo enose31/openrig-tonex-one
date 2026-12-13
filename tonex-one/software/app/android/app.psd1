@@ -9,7 +9,7 @@
     Crate          = "tonex-one-software"
     LibName        = "tonex_one_software"
     # Android 10: android.media.midi, AAudio low-latency, USB host, and OpenGL ES 3.
-    MinSdk         = 29
+    MinSdk         = 28
     TargetSdk      = 35
     Workspace      = ".."
     CargoToml      = "../Cargo.toml"
