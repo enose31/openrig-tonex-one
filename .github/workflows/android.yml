@@ -1,0 +1,58 @@
+
+name: Build Android 9 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tonex-one/software/app/android/app.psd1'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PowerShell
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y powershell
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479073"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Build APK
+        shell: pwsh
+        run: |
+          ./core/packaging/android/build-apk.ps1 -App ./tonex-one/software/app -AllowNoKey
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenRig-Android9-ARM64
+          path: |
+            dist/android/*.apk
+            dist/android/*.sha256
+          if-no-files-found: error
+          
